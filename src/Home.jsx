@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useReducer } from "react";
 import { tvReducer, initialState } from "./reducers/tvReducer";
 import SearchBox from "./Components/SearchBox";
 import TVList from "./Components/TVList";
@@ -8,23 +8,26 @@ import Filter from "./Components/Filter";
 import { searchShows } from "./api/tvmaze";
 
 function Home() {
-    const [state, dispatch] = useReducer(tcReducer, initialState);
+    const [state, dispatch] = useReducer(tvReducer, initialState);
 
     useEffect(() => {
-        const fetchData = async () => {
-            dispatch({ type: "FETCH_INIT" });
-            try {
-                const res = await searchShows(state.query);
-                dispatch({ type: "FETCH_SUCCESS", payload: res });
-            } catch (error) {
-                dispatch({ type: "FETCH_FAILURE", payload: error.message });
-            }
-        }; fetchData();
-    }, [state.query]);
+    const fetchData = async () => {
+        dispatch({ type: "FETCH_INIT" });
+        try {
+            const res = await searchShows(state.query);
+            dispatch({ type: "FETCH_SUCCESS", payload: res });
+        } catch (error) {
+            console.error(error);
+            dispatch({ type: "FETCH_FAILURE", payload: error.message });
+        }
+    };
+    fetchData();
+}, [state.query]);
 
-    const { shows, loading, error, query, filters, watchlist, page, pageSize } = state;
-    const start = (page - 1) * pageSize;
-    const pagedShows = shows.slice(start, startpageSize);
+
+    const { shows, loading, error, query, filters, watchlist, page, pageSize,filteredShows } = state;
+    const start = (page ) * pageSize;
+    const pagedShows = filteredShows.slice(start, start + pageSize);
 
     return (
         <div>
@@ -38,8 +41,10 @@ function Home() {
             </div>
             <div className="row">
                 <div className="grid">
-                    <SearchBox dispatch={dispatch} query={state.query} />
-                    <Filter filters={filters} dispatch={dispatch} />
+                    <div>
+                        <SearchBox dispatch={dispatch} query={state.query} />
+                        <Filter filters={filters} dispatch={dispatch} />
+                    </div>
                 </div>
                 {loading ? (
                     <p>Loading...</p>
@@ -50,7 +55,7 @@ function Home() {
                 ) : (
                     <>
                         <TVList shows={pagedShows} dispatch={dispatch} />
-                        <Pagination currentPage={page} totalPages={Math.ceil(shows.length / pageSize)} dispatch={dispatch} />
+                        <Pagination currentPage={page} totalPages={Math.ceil(filteredShows.length / pageSize)} dispatch={dispatch} />
                     </>
                 )}
                 <WatchListPanel watchList={watchlist} dispatch={dispatch} />

@@ -11,7 +11,7 @@ function WatchListPanel({ watchList, dispatch }) {
                             {show.name}
                             <button
                                 onClick={() =>
-                                    dispatch({ type: "REMOVE_WATCHLIST", payload: show })
+                                    dispatch({ type: "REMOVE_WATCHLIST", payload: show.id })
                                 }
                             >
                                 X

@@ -4,8 +4,8 @@ function TVList({shows,dispatch}){
     return(
         <div className="row">
             {
-                shows.map(item=>(
-                    <TVCard key={item.show.id} show={item.show} dispatch={dispatch}/>
+                shows.map(show=>(
+                    <TVCard key={show.id} show={show} dispatch={dispatch}/>
                 ))
             }
         </div>
